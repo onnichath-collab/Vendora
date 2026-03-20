@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>สินค้าทั้งหมด — Vendora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #e8e9e6; --bg2: #dfe0dd; --bg3: #d4d6d2; --card: #eceded;
+      --text: #2e3130; --text2: #5a5f5d; --text3: #8a9092;
+      --accent: #6b8f8a; --accent2: #4a7070; --accent-lt: #c2d4d3;
+      --border: #c8cbc8; --tag-bg: #d8dedd; --danger: #b85c5c;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(232,233,230,0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 48px; display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 300; letter-spacing: 3px; color: var(--text); text-decoration: none; }
+    .nav-logo span { color: var(--accent2); }
+    .nav-links { display: flex; gap: 32px; }
+    .nav-links a { text-decoration: none; font-size: 13px; color: var(--text2); transition: color .2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent2); }
+    .nav-icons { display: flex; gap: 12px; align-items: center; }
+    .nav-icon { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--text2); font-size: 16px; transition: all .2s; background: transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .nav-icon:hover { background: var(--accent-lt); border-color: var(--accent); }
+    .cart-badge { position: relative; }
+    .cart-badge::after { content: attr(data-count); position: absolute; top: -4px; right: -4px; background: var(--accent2); color: #fff; font-size: 9px; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+    /* PAGE */
+    .page-wrap { max-width: 1200px; margin: 0 auto; padding: 48px; flex: 1; }
+    .page-title { font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 400; margin-bottom: 28px; }
+
+    /* FILTER */
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+    .filter-btn { padding: 7px 18px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text2); font-size: 12px; cursor: pointer; transition: all .2s; font-family: 'DM Sans', sans-serif; }
+    .filter-btn:hover, .filter-btn.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+
+    /* PRODUCT GRID */
+    .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .product-card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; cursor: pointer; transition: all .25s; }
+    .product-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .product-card:hover .card-overlay { opacity: 1; }
+    .product-img { aspect-ratio: 4/5; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 48px; position: relative; overflow: hidden; }
+    .card-overlay { position: absolute; inset: 0; background: rgba(74,112,112,.12); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .25s; }
+    .card-overlay button { background: var(--accent2); color: #fff; border: none; padding: 10px 20px; font-size: 12px; letter-spacing: .5px; cursor: pointer; font-family: 'DM Sans', sans-serif; border-radius: 2px; transition: background .2s; }
+    .card-overlay button:hover { background: var(--accent); }
+    .card-overlay button:disabled { opacity: .5; cursor: not-allowed; }
+    .product-info { padding: 16px; }
+    .product-tag { display: inline-block; background: var(--tag-bg); color: var(--text2); font-size: 10px; padding: 3px 9px; border-radius: 10px; margin-bottom: 8px; }
+    .product-name { font-size: 14px; color: var(--text); margin-bottom: 6px; line-height: 1.4; }
+    .product-price { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--accent2); }
+    .product-price span { font-size: 12px; color: var(--text3); font-family: 'DM Sans', sans-serif; }
+    .stock-badge { position: absolute; top: 12px; left: 12px; background: var(--text); color: #fff; font-size: 10px; padding: 3px 9px; border-radius: 2px; }
+
+    /* LOADING */
+    .loading-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .skeleton { background: var(--bg3); border-radius: 4px; animation: shimmer 1.4s ease-in-out infinite; }
+    @keyframes shimmer { 0%,100%{opacity:1} 50%{opacity:.5} }
+    .skeleton-card { height: 320px; }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up { animation: fadeUp .4s ease both; }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 32px 48px; display: flex; justify-content: space-between; align-items: center; }
+    .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; letter-spacing: 3px; color: var(--text2); }
+    footer p { font-size: 12px; color: var(--text3); }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 32px; right: 32px; z-index: 999; background: var(--accent2); color: #fff; padding: 14px 24px; border-radius: 4px; font-size: 13px; transform: translateY(80px); opacity: 0; transition: all .3s cubic-bezier(.34,1.56,.64,1); pointer-events: none; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.error { background: var(--danger); }
+
+    @media(max-width: 900px) {
+      nav, .page-wrap, footer { padding-left: 20px; padding-right: 20px; }
+      .product-grid, .loading-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="../../index.html" class="nav-logo">Ven<span>dora</span></a>
+  <div class="nav-links">
+    <a href="index.html" class="active">สินค้า</a>
+    <a href="../orders/index.html">ออเดอร์ของฉัน</a>
+  </div>
+  <div class="nav-icons" id="navIcons"></div>
+</nav>
+
+<div class="page-wrap">
+  <h1 class="page-title">สินค้าทั้งหมด</h1>
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active" onclick="filterCategory(null,this)">ทั้งหมด</button>
+  </div>
+  <div id="loadingGrid" class="loading-grid">
+    <div class="skeleton skeleton-card"></div>
+    <div class="skeleton skeleton-card"></div>
+    <div class="skeleton skeleton-card"></div>
+    <div class="skeleton skeleton-card"></div>
+  </div>
+  <div class="product-grid" id="productGrid" style="display:none"></div>
+</div>
+
+<footer>
+  <span class="footer-logo">Vendora</span>
+  <p>© 2025 Vendora. All rights reserved.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="index.js"></script>
+</body>
+</html>

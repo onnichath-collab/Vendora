@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>เข้าสู่ระบบ — Vendora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #e8e9e6; --bg2: #dfe0dd; --bg3: #d4d6d2; --card: #eceded;
+      --text: #2e3130; --text2: #5a5f5d; --text3: #8a9092;
+      --accent: #6b8f8a; --accent2: #4a7070; --accent-lt: #c2d4d3;
+      --border: #c8cbc8; --danger: #b85c5c;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── LAYOUT ── */
+    .auth-page { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+
+    /* ── LEFT PANEL ── */
+    .auth-left {
+      background: #3a5a58;
+      display: flex; flex-direction: column;
+      justify-content: space-between; padding: 48px;
+      position: relative; overflow: hidden;
+    }
+    .auth-left::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 70%, rgba(107,143,138,.4) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(74,112,112,.3) 0%, transparent 50%);
+    }
+    .auth-left-logo {
+      position: relative; z-index: 1;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 300; letter-spacing: 4px; color: #e8e9e6;
+      text-decoration: none;
+    }
+    .auth-left-logo span { color: var(--accent-lt); }
+    .auth-left-content { position: relative; z-index: 1; }
+    .auth-left-content h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 52px; font-weight: 300; line-height: 1.15;
+      color: #e8e9e6; margin-bottom: 16px;
+    }
+    .auth-left-content h2 em { font-style: italic; color: var(--accent-lt); }
+    .auth-left-content p { font-size: 14px; color: rgba(232,233,230,.65); line-height: 1.7; max-width: 320px; }
+    .auth-left-dots { position: relative; z-index: 1; display: flex; gap: 8px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(232,233,230,.3); }
+    .dot.active { background: var(--accent-lt); width: 20px; border-radius: 3px; }
+
+    /* ── RIGHT PANEL ── */
+    .auth-right {
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 48px; background: var(--bg);
+    }
+    .auth-box { width: 100%; max-width: 380px; }
+    .auth-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px; font-weight: 400; color: var(--text);
+      margin-bottom: 6px;
+    }
+    .auth-sub { font-size: 13px; color: var(--text3); margin-bottom: 36px; }
+
+    /* ── TABS ── */
+    .tabs { display: flex; gap: 0; margin-bottom: 32px; border-bottom: 1px solid var(--border); }
+    .tab-btn {
+      flex: 1; padding: 11px 0; background: transparent; border: none;
+      font-size: 13px; color: var(--text3); cursor: pointer;
+      font-family: 'DM Sans', sans-serif; letter-spacing: .3px;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
+      transition: all .2s;
+    }
+    .tab-btn.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+    .tab-pane { display: none; }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 11px; color: var(--text2); letter-spacing: .6px; text-transform: uppercase; margin-bottom: 7px; }
+    .form-input {
+      width: 100%; padding: 12px 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 3px; font-size: 14px; color: var(--text);
+      font-family: 'DM Sans', sans-serif; transition: all .2s;
+      outline: none;
+    }
+    .form-input:focus { border-color: var(--accent2); background: #fff; }
+    .form-input::placeholder { color: var(--text3); }
+    .name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn-submit {
+      width: 100%; padding: 13px; background: var(--accent2); color: #fff;
+      border: none; border-radius: 3px; font-size: 13px; letter-spacing: .8px;
+      text-transform: uppercase; cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: all .25s; margin-top: 4px;
+    }
+    .btn-submit:hover { background: var(--accent); transform: translateY(-1px); }
+    .back-link {
+      display: block; text-align: center; margin-top: 20px;
+      font-size: 12px; color: var(--text3); text-decoration: none;
+      transition: color .2s;
+    }
+    .back-link:hover { color: var(--accent2); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 32px; right: 32px; z-index: 999;
+      background: var(--accent2); color: #fff;
+      padding: 14px 24px; border-radius: 4px; font-size: 13px;
+      transform: translateY(80px); opacity: 0;
+      transition: all .3s cubic-bezier(.34,1.56,.64,1); pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.error { background: var(--danger); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .auth-box { animation: fadeUp .5s ease both; }
+
+    @media(max-width: 768px) {
+      .auth-page { grid-template-columns: 1fr; }
+      .auth-left { display: none; }
+      .auth-right { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+<div class="auth-page">
+
+  <!-- LEFT -->
+  <div class="auth-left">
+    <a href="../../index.html" class="auth-left-logo">Ven<span>dora</span></a>
+    <div class="auth-left-content">
+      <h2>ช้อปปิ้ง<br>ที่<em>ง่ายกว่า</em><br>เคย</h2>
+      <p>สินค้าคัดสรรคุณภาพ ส่งตรงถึงบ้าน สะดวก รวดเร็ว ปลอดภัย</p>
+    </div>
+    <div class="auth-left-dots">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="auth-right">
+    <div class="auth-box">
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="login" onclick="showTab('login')">เข้าสู่ระบบ</button>
+        <button class="tab-btn" data-tab="register" onclick="showTab('register')">สมัครสมาชิก</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="tab-pane" id="login" style="display:block">
+        <h2 class="auth-heading">ยินดีต้อนรับ</h2>
+        <p class="auth-sub">เข้าสู่ระบบเพื่อเริ่มช้อปปิ้ง</p>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label">อีเมล</label>
+            <input id="loginEmail" type="email" class="form-input" placeholder="email@example.com" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">รหัสผ่าน</label>
+            <input id="loginPassword" type="password" class="form-input" placeholder="••••••••" required/>
+          </div>
+          <button type="submit" class="btn-submit">เข้าสู่ระบบ</button>
+        </form>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="tab-pane" id="register">
+        <h2 class="auth-heading">สร้างบัญชีใหม่</h2>
+        <p class="auth-sub">สมัครฟรี ไม่มีค่าใช้จ่าย</p>
+        <form onsubmit="handleRegister(event)">
+          <div class="name-grid">
+            <div class="form-group">
+              <label class="form-label">ชื่อ</label>
+              <input id="regFirstname" type="text" class="form-input" placeholder="สมชาย" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">นามสกุล</label>
+              <input id="regLastname" type="text" class="form-input" placeholder="ใจดี" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">อีเมล</label>
+            <input id="regEmail" type="email" class="form-input" placeholder="email@example.com" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">รหัสผ่าน</label>
+            <input id="regPassword" type="password" class="form-input" placeholder="••••••••" required/>
+          </div>
+          <button type="submit" class="btn-submit">สมัครสมาชิก</button>
+        </form>
+      </div>
+
+      <a href="../../index.html" class="back-link">← กลับหน้าร้านค้า</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="index.js"></script>
+</body>
+</html>
